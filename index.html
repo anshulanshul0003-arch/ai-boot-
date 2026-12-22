@@ -14,318 +14,280 @@
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --user-bubble: #2563eb;
-      --danger: #ef4444;
       --success: #10b981;
+      --warn: #f59e0b;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      height: 100dvh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      overflow: hidden;
     }
-
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background: rgba(17, 24, 39, 0.9);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      gap: 10px;
-      z-index: 10;
+      gap: 8px;
     }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; }
     .avatar {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
+      width: 36px; height: 36px; border-radius: 10px;
       background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 800; color: #fff;
     }
-
-    .brand-text h1 {
-      font-size: 15px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .brand-text p {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
+    .title { font-size: 15px; font-weight: 700; }
+    .sub { font-size: 11px; color: var(--muted); }
+    .actions { display: flex; gap: 8px; }
     .btn {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-
-    .btn:hover { border-color: var(--accent); }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn.primary:hover { background: var(--accent-hover); }
-
-    .status-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--success);
-      margin-right: 5px;
+    .dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--warn); margin-right: 5px;
     }
-    .status-dot.warn { background: #f59e0b; }
-
-    #chat-container {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      scroll-behavior: smooth;
+    .dot.ok { background: var(--success); }
+    #err-banner {
+      display: none; background: #451a1a; color: #fecaca;
+      border-bottom: 1px solid #991b1b; padding: 8px 14px; font-size: 12px;
     }
-
-    .chat-inner {
-      width: 100%;
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    main {
+      flex: 1; overflow-y: auto; padding: 16px 14px;
+      display: flex; flex-direction: column; gap: 12px;
     }
-
-    .msg-row {
-      display: flex;
-      flex-direction: column;
-      max-width: 88%;
+    .wrap { width: 100%; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg {
+      max-width: 88%; padding: 12px 14px; border-radius: 15px;
+      font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
     }
-
-    .msg-row.user { align-self: flex-end; align-items: flex-end; }
-    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
-
-    .msg-bubble {
-      padding: 12px 15px;
-      border-radius: 16px;
-      font-size: 14.5px;
-      line-height: 1.55;
-      word-wrap: break-word;
-    }
-
-    .msg-row.user .msg-bubble {
-      background: var(--user-bubble);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-      white-space: pre-wrap;
-    }
-
-    .msg-row.assistant .msg-bubble {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-      color: var(--text);
-    }
-
-    .msg-bubble p { margin-bottom: 8px; }
-    .msg-bubble p:last-child { margin-bottom: 0; }
-    .msg-bubble ul, .msg-bubble ol { margin: 6px 0 8px 20px; }
-    .msg-bubble li { margin-bottom: 4px; }
-    .msg-bubble code {
-      background: rgba(0, 0, 0, 0.35);
-      padding: 2px 5px;
-      border-radius: 5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 13px;
-    }
-    .msg-bubble pre {
-      background: #060911;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      overflow-x: auto;
-      margin: 8px 0;
-    }
-    .msg-bubble pre code {
-      background: transparent;
-      padding: 0;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-
-    .msg-meta {
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .copy-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .copy-btn:hover { color: var(--text); }
-
-    .suggestions {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .chip {
-      text-align: left;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
-    .chip:hover { border-color: var(--accent); background: var(--card); }
-
+    .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
+    .msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
     .composer-wrap {
-      padding: 10px 14px 14px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+      padding: 10px 14px 14px; background: var(--surface); border-top: 1px solid var(--border);
     }
-
-    .composer {
-      max-width: 820px;
-      margin: 0 auto;
-      display: flex;
-      align-items: flex-end;
-      gap: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 6px 8px 6px 12px;
+    form {
+      max-width: 820px; margin: 0 auto; display: flex; gap: 8px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 13px; padding: 6px 8px 6px 12px;
     }
-
-    .composer:focus-within { border-color: var(--accent); }
-
-    #prompt-input {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font: inherit;
-      font-size: 14.5px;
-      resize: none;
-      min-height: 36px;
-      max-height: 140px;
-      padding: 7px 0;
-      outline: none;
+    textarea {
+      flex: 1; border: none; background: transparent; color: var(--text);
+      font: inherit; resize: none; min-height: 36px; max-height: 130px; padding: 7px 0; outline: none;
     }
-
     #send-btn {
-      height: 38px;
-      padding: 0 16px;
-      border: none;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      font-size: 13.5px;
-      cursor: pointer;
-      flex-shrink: 0;
+      padding: 0 16px; border: none; border-radius: 10px;
+      background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
     }
-    #send-btn:hover { background: var(--accent-hover); }
-    #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      display: none;
-      place-items: center;
-      padding: 16px;
-      z-index: 50;
+    #send-btn:disabled { opacity: 0.5; }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+      display: none; place-items: center; padding: 16px;
     }
-    .modal-backdrop.open { display: grid; }
-
+    .modal-bg.open { display: grid; }
     .modal {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 15px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
     }
-    .modal h2 { font-size: 16px; }
-    .modal p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .field select, .field input {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 11px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      outline: none;
+    .modal select, .modal input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 10px; border-radius: 9px; font-size: 13px;
     }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-    }
+    .modal-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand-wrap">
+    <div class="brand">
       <div class="avatar">N</div>
-      <div class="brand-text">
-        <h1>Nephie</h1>
-        <p>AI Assistant by Ninja</p>
+      <div>
+        <div class="title">Nephie</div>
+        <div class="sub">AI Assistant by Ninja</div>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="btn" id="settings-btn" type="button">
-        <span
-        
+    <div class="actions">
+      <button class="btn" id="setup-btn" type="button"><span class="dot" id="dot"></span>API</button>
+      <button class="btn" id="new-btn" type="button">New Chat</button>
+    </div>
+  </header>
+
+  <div id="err-banner"></div>
+
+  <main id="main">
+    <div class="wrap" id="list"></div>
+  </main>
+
+  <div class="composer-wrap">
+    <form id="form">
+      <textarea id="input" rows="1" placeholder="Ask Nephie anything..." required></textarea>
+      <button id="send-btn" type="submit">Send</button>
+    </form>
+  </div>
+
+  <div class="modal-bg" id="modal">
+    <div class="modal">
+      <div style="font-weight:700;">API Setup</div>
+      <div class="sub">Groq ya Gemini ki free API key daalein (browser me save rahegi).</div>
+      <select id="provider">
+        <option value="groq">Groq (console.groq.com)</option>
+        <option value="gemini">Google Gemini (aistudio.google.com)</option>
+      </select>
+      <input id="apikey" type="password" placeholder="Paste API key..." />
+      <div class="modal-row">
+        <button class="btn" id="cancel-btn" type="button">Cancel</button>
+        <button class="btn primary" id="save-btn" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const errBanner = document.getElementById("err-banner");
+    function showErr(msg) {
+      errBanner.textContent = "Page Error: " + msg;
+      errBanner.style.display = "block";
+    }
+    window.addEventListener("error", (e) => showErr(e.message || "Unknown script error"));
+    window.addEventListener("unhandledrejection", (e) => showErr(e.reason?.message || String(e.reason)));
+
+    const SYSTEM = "You are Nephie, a fast and helpful AI assistant created by Ninja to help everyone with work, study, coding, and writing.";
+    const WELCOME = "Hi, I'm Nephie! Ninja ne mujhe sab ki help karne ke liye banaya hai. Aap kya poochhna chahte hain?";
+
+    const listEl = document.getElementById("list");
+    const mainEl = document.getElementById("main");
+    const formEl = document.getElementById("form");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send-btn");
+    const newBtn = document.getElementById("new-btn");
+    const setupBtn = document.getElementById("setup-btn");
+    const dotEl = document.getElementById("dot");
+    const modalEl = document.getElementById("modal");
+    const providerEl = document.getElementById("provider");
+    const apikeyEl = document.getElementById("apikey");
+    const cancelBtn = document.getElementById("cancel-btn");
+    const saveBtn = document.getElementById("save-btn");
+
+    const storage = (() => {
+      const mem = {};
+      return {
+        get(k) { try { return localStorage.getItem(k); } catch { return mem[k] || null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch { mem[k] = v; } },
+        del(k) { try { localStorage.removeItem(k); } catch { delete mem[k]; } }
+      };
+    })();
+
+    let cfg = { provider: "groq", apiKey: "" };
+    try { cfg = Object.assign(cfg, JSON.parse(storage.get("nephie_cfg") || "{}")); } catch {}
+
+    let history = [{ role: "assistant", content: WELCOME }];
+    try {
+      const saved = JSON.parse(storage.get("nephie_hist") || "[]");
+      if (Array.isArray(saved) && saved.length) history = saved;
+    } catch {}
+
+    function updateDot() {
+      dotEl.classList.toggle("ok", Boolean((cfg.apiKey || "").trim()));
+    }
+
+    function render() {
+      listEl.innerHTML = "";
+      for (const m of history) {
+        const div = document.createElement("div");
+        div.className = "msg " + (m.role === "user" ? "user" : "assistant");
+        div.textContent = m.content;
+        listEl.appendChild(div);
+      }
+      mainEl.scrollTop = mainEl.scrollHeight;
+    }
+
+    async function ask(msgs) {
+      const key = (cfg.apiKey || "").trim();
+      if (key && cfg.provider === "groq") {
+        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [{ role: "system", content: SYSTEM }, ...msgs]
+          })
+        });
+        if (!r.ok) throw new Error("Groq HTTP " + r.status);
+        const d = await r.json();
+        return d.choices?.[0]?.message?.content?.trim();
+      }
+      if (key && cfg.provider === "gemini") {
+        const contents = msgs.map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }]
+        }));
+        const r = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(key),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents })
+          }
+        );
+        if (!r.ok) throw new Error("Gemini HTTP " + r.status);
+        const d = await r.json();
+        return d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      }
+      const last = msgs[msgs.length - 1]?.content || "";
+      const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(SYSTEM + "\nUser: " + last + "\nNephie:"));
+      if (!r.ok) throw new Error("Free API HTTP " + r.status + " — API button me Groq/Gemini key daalein.");
+      return (await r.text()).trim();
+    }
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); formEl.requestSubmit(); }
+    });
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      history.push({ role: "user", content: text });
+      inputEl.value = "";
+      sendBtn.disabled = true;
+      history.push({ role: "assistant", content: "Thinking..." });
+      render();
+      try {
+        const reply = await ask(history.slice(0, -1).slice(-12));
+        history[history.length - 1] = { role: "assistant", content: reply || "No reply." };
+      } catch (err) {
+        history[history.length - 1] = { role: "assistant", content: "Error: " + (err.message || err) };
+      } finally {
+        storage.set("nephie_hist", JSON.stringify(history));
+        render();
+        sendBtn.disabled = false;
+      }
+    });
+
+    newBtn.addEventListener("click", () => {
+      storage.del("nephie_hist");
+      history = [{ role: "assistant", content: WELCOME }];
+      render();
+    });
+
+    setupBtn.addEventListener("click", () => {
+      providerEl.value = cfg.provider || "groq";
+      apikeyEl.value = cfg.apiKey || "";
+      modalEl.classList.add("open");
+    });
+    cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
+    saveBtn.addEventListener("click", () => {
+      cfg = { provider: providerEl.value, apiKey: apikeyEl.value.trim() };
+      storage.set("nephie_cfg", JSON.stringify(cfg));
+      updateDot();
+      modalEl.classList.remove("open");
+    });
+
+    updateDot();
+    render();
+  </script>
+</body>
+</html>
