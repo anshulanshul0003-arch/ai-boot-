@@ -1,11 +1,10 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Nephie — AI Work & Productivity Assistant by Ninja</title>
-    
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -68,6 +67,8 @@
         .markdown-body {
             line-height: 1.65;
             font-size: 0.95rem;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
         .markdown-body p {
             margin-bottom: 0.85rem;
@@ -128,6 +129,7 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem;
             line-height: 1.5;
+            color: #e6edf3;
         }
         .markdown-body table {
             width: 100%;
@@ -172,14 +174,14 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white overflow-hidden h-screen flex">
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white overflow-hidden h-[100dvh] flex">
 
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
 
     <!-- Sidebar -->
     <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white/95 dark:bg-[#111625]/95 backdrop-blur-md border-r border-slate-200 dark:border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
-        
+
         <!-- Brand Header -->
         <div class="p-4 flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800/70">
             <div class="flex items-center gap-2.5">
@@ -191,14 +193,14 @@
                     <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Created by Ninja</span>
                 </div>
             </div>
-            <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button type="button" onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close Sidebar">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
         </div>
 
         <!-- New Chat Button -->
         <div class="p-3">
-            <button onclick="createNewChat()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-medium text-sm shadow-sm shadow-brand-600/20 transition-all">
+            <button type="button" onclick="createNewChat()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-medium text-sm shadow-sm shadow-brand-600/20 transition-all">
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>New Workspace Chat</span>
             </button>
@@ -207,29 +209,25 @@
         <!-- Work Modes / Focus Presets -->
         <div class="px-3 pb-2">
             <p class="px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">Assistant Mode</p>
-            <div id="modeSelector" class="grid grid-cols-1 gap-1">
-                <!-- Modes injected via JS -->
-            </div>
+            <div id="modeSelector" class="grid grid-cols-1 gap-1"></div>
         </div>
 
         <!-- Chat History List -->
         <div class="flex-1 overflow-y-auto px-3 py-2 border-t border-slate-200/70 dark:border-slate-800/70">
             <div class="flex items-center justify-between px-2 mb-2">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Recent Chats</p>
-                <button onclick="clearAllHistory()" title="Clear All History" class="text-[11px] text-slate-400 hover:text-rose-500 transition-colors">Clear</button>
+                <button type="button" onclick="clearAllHistory()" title="Clear All History" class="text-[11px] text-slate-400 hover:text-rose-500 transition-colors">Clear</button>
             </div>
-            <div id="chatHistoryList" class="space-y-1">
-                <!-- History items injected via JS -->
-            </div>
+            <div id="chatHistoryList" class="space-y-1"></div>
         </div>
 
         <!-- Footer Controls -->
         <div class="p-3 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-2">
-            <button onclick="toggleTheme()" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+            <button type="button" onclick="toggleTheme()" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
                 <i id="themeIcon" data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
                 <span id="themeText">Light Mode</span>
             </button>
-            <button onclick="exportCurrentChat()" title="Export Chat as Markdown" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+            <button type="button" onclick="exportCurrentChat()" title="Export Chat as Markdown" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" aria-label="Export Chat">
                 <i data-lucide="download" class="w-4 h-4"></i>
             </button>
         </div>
@@ -237,11 +235,11 @@
 
     <!-- Main Workspace Area -->
     <main class="flex-1 flex flex-col h-full min-w-0 relative bg-slate-50 dark:bg-[#0B0F19]">
-        
+
         <!-- Top Header Bar -->
-        <header class="h-14 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
+        <header class="h-14 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-md flex items-center justify-between sticky top-0 z-20 shrink-0">
             <div class="flex items-center gap-3 min-w-0">
-                <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <button type="button" onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Open Sidebar">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
                 <div class="flex items-center gap-2 truncate">
@@ -254,11 +252,11 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="exportCurrentChat()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors">
+                <button type="button" onclick="exportCurrentChat()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors">
                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                     <span>Export</span>
                 </button>
-                <button onclick="createNewChat()" title="New Chat" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <button type="button" onclick="createNewChat()" title="New Chat" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" aria-label="New Chat">
                     <i data-lucide="square-pen" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -267,9 +265,9 @@
         <!-- Chat Messages Scroll Container -->
         <div id="chatContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 scroll-smooth">
             <div id="messagesWrapper" class="max-w-3xl mx-auto space-y-6">
-                
+
                 <!-- Empty / Welcome State -->
-                <div id="welcomeScreen" class="py-6 sm:py-10 flex flex-col items-center text-center msg-animate">
+                <div id="welcomeScreen" class="py-4 sm:py-8 flex flex-col items-center text-center msg-animate">
                     <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 mb-4">
                         <i data-lucide="sparkles" class="w-8 h-8"></i>
                     </div>
@@ -285,7 +283,7 @@
 
                     <!-- Quick Action Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-left">
-                        <button onclick="useStarterPrompt('Draft a professional follow-up email to a client regarding our project timeline and next steps.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                        <button type="button" onclick="useStarterPrompt('Draft a professional follow-up email to a client regarding our project timeline and next steps.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
                             <div class="flex items-center gap-2.5 mb-1.5">
                                 <div class="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
                                     <i data-lucide="mail" class="w-4 h-4"></i>
@@ -295,32 +293,32 @@
                             <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Write clear, polite client follow-ups, proposals, or team updates.</p>
                         </button>
 
-                        <button onclick="useStarterPrompt('Help me debug and optimize a JavaScript function that fetches API data and handles errors cleanly.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                        <button type="button" onclick="useStarterPrompt('Help me debug and optimize a JavaScript function that fetches API data and handles errors cleanly.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
                             <div class="flex items-center gap-2.5 mb-1.5">
                                 <div class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
                                     <i data-lucide="code-2" class="w-4 h-4"></i>
                                 </div>
-                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Code & Debug Helper</span>
+                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Code &amp; Debug Helper</span>
                             </div>
                             <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Write clean code, fix bugs, or get step-by-step technical explanations.</p>
                         </button>
 
-                        <button onclick="useStarterPrompt('Create a structured study plan and key bullet-point summary for learning data structures in 2 weeks.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                        <button type="button" onclick="useStarterPrompt('Create a structured study plan and key bullet-point summary for learning data structures in 2 weeks.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
                             <div class="flex items-center gap-2.5 mb-1.5">
                                 <div class="p-1.5 rounded-lg bg-purple-500/10 text-purple-500">
                                     <i data-lucide="book-open" class="w-4 h-4"></i>
                                 </div>
-                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Study & Note Organizer</span>
+                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Study &amp; Note Organizer</span>
                             </div>
                             <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Break down complex topics into easy notes, flashcards, or schedules.</p>
                         </button>
 
-                        <button onclick="useStarterPrompt('Give me 10 practical productivity strategies and a daily time-blocking template to beat procrastination.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                        <button type="button" onclick="useStarterPrompt('Give me 10 practical productivity strategies and a daily time-blocking template to beat procrastination.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
                             <div class="flex items-center gap-2.5 mb-1.5">
                                 <div class="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
                                     <i data-lucide="lightbulb" class="w-4 h-4"></i>
                                 </div>
-                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Brainstorm & Task Plan</span>
+                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Brainstorm &amp; Task Plan</span>
                             </div>
                             <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Generate actionable ideas, checklists, and structured workflows.</p>
                         </button>
@@ -333,30 +331,27 @@
             </div>
         </div>
 
-        <!-- Toast Notification Box (No alert()) -->
+        <!-- Toast Notification Box -->
         <div id="toastNotification" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2">
             <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
             <span id="toastMessage">Copied to clipboard</span>
         </div>
 
         <!-- Input Box Area -->
-        <div class="p-3 sm:p-4 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent dark:from-[#0B0F19] dark:via-[#0B0F19] dark:to-transparent">
+        <div class="p-3 sm:p-4 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent dark:from-[#0B0F19] dark:via-[#0B0F19] dark:to-transparent shrink-0">
             <div class="max-w-3xl mx-auto">
-                <form id="chatForm" onsubmit="handleSendMessage(event)" class="relative flex items-end gap-2 bg-white dark:bg-[#131929] border border-slate-200 dark:border-slate-800 focus-within:border-brand-500 dark:focus-within:border-brand-500 rounded-2xl p-2 shadow-sm transition-colors">
-                    <textarea 
-                        id="userInput" 
-                        rows="1" 
-                        placeholder="Ask anything for work, coding, writing, or study... (Shift+Enter for new line)"
+                <form id="chatForm" class="relative flex items-end gap-2 bg-white dark:bg-[#131929] border border-slate-200 dark:border-slate-800 focus-within:border-brand-500 dark:focus-within:border-brand-500 rounded-2xl p-2 shadow-sm transition-colors">
+                    <textarea
+                        id="userInput"
+                        rows="1"
+                        placeholder="Ask anything for work, coding, writing, or study..."
                         class="w-full max-h-40 bg-transparent text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 px-3 py-2 resize-none focus:outline-none leading-relaxed"
-                        oninput="autoResizeTextarea(this)"
-                        onkeydown="handleTextareaKeydown(event)"
                     ></textarea>
-                    
-                    <button 
-                        type="submit" 
+
+                    <button
+                        type="submit"
                         id="sendBtn"
-                        class="p-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs transition-all shrink-0"
-                        title="Send Message"
-                    >
+                        class="p-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs transition-all shrink-0 touch-manipulation"
+      
                        
         
