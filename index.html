@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nephie — AI Assistant by Ninja</title>
+  <title>Nephie — Free AI Assistant by Ninja</title>
+  <script src="https://js.puter.com/v2/"></script>
   <style>
     :root {
       --bg: #090d16;
@@ -14,15 +15,13 @@
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --success: #10b981;
-      --warn: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
     }
@@ -33,7 +32,6 @@
       padding: 12px 16px;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      gap: 8px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .avatar {
@@ -43,29 +41,21 @@
     }
     .title { font-size: 15px; font-weight: 700; }
     .sub { font-size: 11px; color: var(--muted); }
-    .actions { display: flex; gap: 8px; }
     .btn {
       background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .dot {
-      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
-      background: var(--warn); margin-right: 5px;
-    }
-    .dot.ok { background: var(--success); }
-    #err-banner {
-      display: none; background: #451a1a; color: #fecaca;
-      border-bottom: 1px solid #991b1b; padding: 8px 14px; font-size: 12px;
+      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     main {
       flex: 1; overflow-y: auto; padding: 16px 14px;
       display: flex; flex-direction: column; gap: 12px;
     }
-    .wrap { width: 100%; max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .wrap {
+      width: 100%; max-width: 820px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 12px;
+    }
     .msg {
       max-width: 88%; padding: 12px 14px; border-radius: 15px;
-      font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+      font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
     }
     .msg.user { align-self: flex-end; background: var(--accent); color: #fff; }
     .msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
@@ -84,21 +74,8 @@
       padding: 0 16px; border: none; border-radius: 10px;
       background: var(--accent); color: #fff; font-weight: 600; cursor: pointer;
     }
-    #send-btn:disabled { opacity: 0.5; }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-      display: none; place-items: center; padding: 16px;
-    }
-    .modal-bg.open { display: grid; }
-    .modal {
-      width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 15px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .modal select, .modal input {
-      width: 100%; background: var(--bg); border: 1px solid var(--border);
-      color: var(--text); padding: 10px; border-radius: 9px; font-size: 13px;
-    }
-    .modal-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    #send-btn:hover { background: var(--accent-hover); }
+    #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -107,16 +84,11 @@
       <div class="avatar">N</div>
       <div>
         <div class="title">Nephie</div>
-        <div class="sub">AI Assistant by Ninja</div>
+        <div class="sub">Free AI Assistant by Ninja</div>
       </div>
     </div>
-    <div class="actions">
-      <button class="btn" id="setup-btn" type="button"><span class="dot" id="dot"></span>API</button>
-      <button class="btn" id="new-btn" type="button">New Chat</button>
-    </div>
+    <button class="btn" id="new-btn" type="button">New Chat</button>
   </header>
-
-  <div id="err-banner"></div>
 
   <main id="main">
     <div class="wrap" id="list"></div>
@@ -129,33 +101,9 @@
     </form>
   </div>
 
-  <div class="modal-bg" id="modal">
-    <div class="modal">
-      <div style="font-weight:700;">API Setup</div>
-      <div class="sub">Groq ya Gemini ki free API key daalein (browser me save rahegi).</div>
-      <select id="provider">
-        <option value="groq">Groq (console.groq.com)</option>
-        <option value="gemini">Google Gemini (aistudio.google.com)</option>
-      </select>
-      <input id="apikey" type="password" placeholder="Paste API key..." />
-      <div class="modal-row">
-        <button class="btn" id="cancel-btn" type="button">Cancel</button>
-        <button class="btn primary" id="save-btn" type="button">Save</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const errBanner = document.getElementById("err-banner");
-    function showErr(msg) {
-      errBanner.textContent = "Page Error: " + msg;
-      errBanner.style.display = "block";
-    }
-    window.addEventListener("error", (e) => showErr(e.message || "Unknown script error"));
-    window.addEventListener("unhandledrejection", (e) => showErr(e.reason?.message || String(e.reason)));
-
-    const SYSTEM = "You are Nephie, a fast and helpful AI assistant created by Ninja to help everyone with work, study, coding, and writing.";
-    const WELCOME = "Hi, I'm Nephie! Ninja ne mujhe sab ki help karne ke liye banaya hai. Aap kya poochhna chahte hain?";
+    const SYSTEM = "You are Nephie, a smart, fast, and helpful AI assistant created by Ninja to help people with work, study, coding, writing, and daily tasks. Answer clearly in the user's language (English, Hindi, or Hinglish).";
+    const WELCOME = "Hi, I'm Nephie! Ninja ne mujhe sab ki help karne ke liye banaya hai. Bina kisi API key ke mujhse kuch bhi poochhiye!";
 
     const listEl = document.getElementById("list");
     const mainEl = document.getElementById("main");
@@ -163,35 +111,12 @@
     const inputEl = document.getElementById("input");
     const sendBtn = document.getElementById("send-btn");
     const newBtn = document.getElementById("new-btn");
-    const setupBtn = document.getElementById("setup-btn");
-    const dotEl = document.getElementById("dot");
-    const modalEl = document.getElementById("modal");
-    const providerEl = document.getElementById("provider");
-    const apikeyEl = document.getElementById("apikey");
-    const cancelBtn = document.getElementById("cancel-btn");
-    const saveBtn = document.getElementById("save-btn");
-
-    const storage = (() => {
-      const mem = {};
-      return {
-        get(k) { try { return localStorage.getItem(k); } catch { return mem[k] || null; } },
-        set(k, v) { try { localStorage.setItem(k, v); } catch { mem[k] = v; } },
-        del(k) { try { localStorage.removeItem(k); } catch { delete mem[k]; } }
-      };
-    })();
-
-    let cfg = { provider: "groq", apiKey: "" };
-    try { cfg = Object.assign(cfg, JSON.parse(storage.get("nephie_cfg") || "{}")); } catch {}
 
     let history = [{ role: "assistant", content: WELCOME }];
     try {
-      const saved = JSON.parse(storage.get("nephie_hist") || "[]");
+      const saved = JSON.parse(localStorage.getItem("nephie_free_v1") || "[]");
       if (Array.isArray(saved) && saved.length) history = saved;
     } catch {}
-
-    function updateDot() {
-      dotEl.classList.toggle("ok", Boolean((cfg.apiKey || "").trim()));
-    }
 
     function render() {
       listEl.innerHTML = "";
@@ -204,89 +129,60 @@
       mainEl.scrollTop = mainEl.scrollHeight;
     }
 
-    async function ask(msgs) {
-      const key = (cfg.apiKey || "").trim();
-      if (key && cfg.provider === "groq") {
-        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
-          body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: [{ role: "system", content: SYSTEM }, ...msgs]
-          })
-        });
-        if (!r.ok) throw new Error("Groq HTTP " + r.status);
-        const d = await r.json();
-        return d.choices?.[0]?.message?.content?.trim();
+    async function askFreeAI(msgs) {
+      if (typeof puter !== "undefined" && puter.ai) {
+        const chatMessages = [
+          { role: "system", content: SYSTEM },
+          ...msgs.map((m) => ({ role: m.role, content: m.content }))
+        ];
+        const res = await puter.ai.chat(chatMessages);
+        const text = typeof res === "string" ? res : res?.message?.content || res?.toString();
+        if (text && text.trim()) return text.trim();
       }
-      if (key && cfg.provider === "gemini") {
-        const contents = msgs.map((m) => ({
-          role: m.role === "assistant" ? "model" : "user",
-          parts: [{ text: m.content }]
-        }));
-        const r = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(key),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents })
-          }
-        );
-        if (!r.ok) throw new Error("Gemini HTTP " + r.status);
-        const d = await r.json();
-        return d.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-      }
-      const last = msgs[msgs.length - 1]?.content || "";
-      const r = await fetch("https://text.pollinations.ai/" + encodeURIComponent(SYSTEM + "\nUser: " + last + "\nNephie:"));
-      if (!r.ok) throw new Error("Free API HTTP " + r.status + " — API button me Groq/Gemini key daalein.");
-      return (await r.text()).trim();
+      throw new Error("AI engine load nahi hua. Internet check karke page refresh karein.");
     }
 
     inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); formEl.requestSubmit(); }
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        formEl.requestSubmit();
+      }
     });
 
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = inputEl.value.trim();
       if (!text) return;
+
       history.push({ role: "user", content: text });
       inputEl.value = "";
       sendBtn.disabled = true;
+
       history.push({ role: "assistant", content: "Thinking..." });
       render();
+
       try {
-        const reply = await ask(history.slice(0, -1).slice(-12));
-        history[history.length - 1] = { role: "assistant", content: reply || "No reply." };
+        const reply = await askFreeAI(history.slice(0, -1).slice(-12));
+        history[history.length - 1] = { role: "assistant", content: reply };
       } catch (err) {
-        history[history.length - 1] = { role: "assistant", content: "Error: " + (err.message || err) };
+        history[history.length - 1] = {
+          role: "assistant",
+          content: "Error: " + (err?.message || "Dobara try karein.")
+        };
       } finally {
-        storage.set("nephie_hist", JSON.stringify(history));
+        try { localStorage.setItem("nephie_free_v1", JSON.stringify(history)); } catch {}
         render();
         sendBtn.disabled = false;
+        inputEl.focus();
       }
     });
 
     newBtn.addEventListener("click", () => {
-      storage.del("nephie_hist");
+      try { localStorage.removeItem("nephie_free_v1"); } catch {}
       history = [{ role: "assistant", content: WELCOME }];
       render();
     });
 
-    setupBtn.addEventListener("click", () => {
-      providerEl.value = cfg.provider || "groq";
-      apikeyEl.value = cfg.apiKey || "";
-      modalEl.classList.add("open");
-    });
-    cancelBtn.addEventListener("click", () => modalEl.classList.remove("open"));
-    saveBtn.addEventListener("click", () => {
-      cfg = { provider: providerEl.value, apiKey: apikeyEl.value.trim() };
-      storage.set("nephie_cfg", JSON.stringify(cfg));
-      updateDot();
-      modalEl.classList.remove("open");
-    });
-
-    updateDot();
     render();
   </script>
 </body>
