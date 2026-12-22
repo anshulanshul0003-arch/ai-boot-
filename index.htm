@@ -1,187 +1,366 @@
+```html
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChatGPT</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: #212121; color: #ececec; display: flex; height: 100vh; overflow: hidden; }
-        
-        /* Sidebar - Exact ChatGPT Style */
-        .sidebar { width: 260px; background-color: #171717; padding: 12px; display: flex; flex-direction: column; border-right: 1px solid #2f2f2f; gap: 10px; }
-        .new-chat-btn { background: transparent; color: #ececec; border: 1px solid #424242; padding: 10px; border-radius: 8px; cursor: pointer; text-align: left; font-size: 0.9rem; font-weight: 500; display: flex; align-items: center; gap: 8px; }
-        .new-chat-btn:hover { background-color: #212121; }
-        
-        .upload-box { background-color: #212121; padding: 10px; border-radius: 8px; border: 1px dashed #424242; text-align: center; }
-        .upload-box input { display: none; }
-        .upload-btn { background-color: #2f2f2f; color: #ececec; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; display: inline-block; margin-top: 5px; }
-        .upload-btn:hover { background-color: #3f3f3f; }
-        .preview { max-width: 100%; height: 90px; object-fit: cover; border-radius: 6px; margin-top: 6px; display: none; }
-        
-        .memory-info { font-size: 0.75rem; color: #8e8ea0; background: #212121; padding: 10px; border-radius: 8px; flex: 1; overflow-y: auto; border: 1px solid #2f2f2f; }
-        .clear-btn { background: transparent; color: #ef4444; border: 1px solid #ef4444; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 500; }
-        .clear-btn:hover { background: rgba(239, 68, 68, 0.1); }
-
-        /* Main Chat Area */
-        .main { flex: 1; display: flex; flex-direction: column; background-color: #212121; position: relative; }
-        .chat-header { padding: 12px 20px; background-color: #212121; border-bottom: 1px solid #2f2f2f; font-size: 0.95rem; font-weight: 600; color: #ececec; display: flex; justify-content: space-between; align-items: center; }
-        .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; max-width: 800px; width: 100%; margin: 0 auto; }
-        
-        .message-row { display: flex; width: 100%; gap: 15px; }
-        .message-row.user { justify-content: flex-end; }
-        .message-row.ai { justify-content: flex-start; }
-        
-        .message-bubble { max-width: 85%; padding: 12px 16px; border-radius: 14px; font-size: 0.95rem; line-height: 1.5; word-wrap: break-word; }
-        .user .message-bubble { background-color: #2f2f2f; color: #ececec; border-top-right-radius: 4px; }
-        .ai .message-bubble { background-color: transparent; color: #ececec; padding: 0; }
-        .ai-img { max-width: 100%; border-radius: 10px; margin-top: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.6); }
-
-        /* Input Area - Exact ChatGPT Style Bar */
-        .input-container { padding: 15px 20px 25px 20px; background-color: #212121; display: flex; justify-content: center; }
-        .input-wrapper { max-width: 800px; width: 100%; background-color: #2f2f2f; border-radius: 16px; display: flex; align-items: center; padding: 10px 14px; border: 1px solid #424242; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
-        .input-wrapper input { flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 0.95rem; padding: 4px; }
-        .input-wrapper input::placeholder { color: #8e8ea0; }
-        .input-wrapper button { background-color: #ececec; color: #212121; border: none; width: 34px; height: 34px; border-radius: 8px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
-        .input-wrapper button:hover { background-color: #ffffff; }
-    </style>
-</head>
-<body>
-
-    <div class="sidebar">
-        <button class="new-chat-btn" onclick="resetChat()">＋ New chat</button>
-        <div class="upload-box">
-            <span style="font-size: 0.75rem; color: #8e8ea0;">Reference Photo</span><br>
-            <label for="fileInput" class="upload-btn">Upload</label>
-            <input type="file" id="fileInput" accept="image/*" onchange="loadImg(event)">
-            <img id="imgPrev" class="preview">
-        </div>
-        
-        <div style="font-size: 0.75rem; color: #ececec; font-weight: 500;">Memory Status:</div>
-        <div class="memory-info" id="memLog">Active context saved.</div>
-        <button class="clear-btn" onclick="resetChat()">Clear Conversations</button>
-    </div>
-
-    <div class="main">
-        <div class="chat-header">
-            <span>ChatGPT</span>
-            <span style="font-size: 0.75rem; color: #10a37f;">● Ready</span>
-        </div>
-        
-        <div class="chat-messages" id="chatBox"></div>
-
-        <div class="input-container">
-            <div class="input-wrapper">
-                <input type="text" id="userInput" placeholder="Message ChatGPT..." onkeypress="if(event.key==='Enter') sendMsg()">
-                <button onclick="sendMsg()">↑</button>
-            </div>
-        </div>
-    </div>
-
+    <title>Nexus AI — Smart Work & Productivity Assistant</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        window.onload = function() {
-            loadSavedChat();
-        };
-
-        function loadImg(e) {
-            const file = e.target.files[0];
-            if(file) {
-                const reader = new FileReader();
-                reader.onload = function(val) {
-                    document.getElementById('imgPrev').src = val.target.result;
-                    document.getElementById('imgPrev').style.display = 'block';
-                    appendUI("Reference photo upload ho gayi hai!", false, false);
-                };
-                reader.readAsDataURL(file);
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
             }
-        }
-
-        function appendUI(content, isUser, isHtml = false) {
-            const box = document.getElementById('chatBox');
-            if(!box) return;
-            const row = document.createElement('div');
-            row.className = `message-row ${isUser ? 'user' : 'ai'}`;
-            
-            const bubble = document.createElement('div');
-            bubble.className = 'message-bubble';
-            if(isHtml) {
-                bubble.innerHTML = content;
-            } else {
-                bubble.innerText = content;
-            }
-            
-            row.appendChild(bubble);
-            box.appendChild(row);
-            box.scrollTop = box.scrollHeight;
-        }
-
-        function saveChat(content, isUser, isHtml = false) {
-            let history = JSON.parse(localStorage.getItem('chat_v7') || '[]');
-            history.push({ content, isUser, isHtml });
-            localStorage.setItem('chat_v7', JSON.stringify(history));
-            updateMemBox();
-        }
-
-        function loadSavedChat() {
-            let history = JSON.parse(localStorage.getItem('chat_v7') || '[]');
-            if(history.length === 0) {
-                appendUI("Hello! Main taiyar hoon. Jo image chahiye bas seedha type karo.", false, false);
-            } else {
-                history.forEach(item => appendUI(item.content, item.isUser, item.isHtml));
-            }
-            updateMemBox();
-        }
-
-        function updateMemBox() {
-            let history = JSON.parse(localStorage.getItem('chat_v7') || '[]');
-            const memLog = document.getElementById('memLog');
-            if(memLog) {
-                memLog.innerText = `Saved messages: ${history.length}. Context secure.`;
-            }
-        }
-
-        function resetChat() {
-            localStorage.removeItem('chat_v7');
-            document.getElementById('chatBox').innerHTML = '';
-            appendUI("New chat started.", false, false);
-            updateMemBox();
-        }
-
-        async function sendMsg() {
-            const input = document.getElementById('userInput');
-            if(!input) return;
-            const text = input.value.trim();
-            if(!text) return;
-
-            appendUI(text, true, false);
-            saveChat(text, true, false);
-            input.value = "";
-
-            // Unlimited Instant Image Generation on direct prompt
-            const loadRow = document.createElement('div');
-            loadRow.className = 'message-row ai';
-            loadRow.innerHTML = '<div class="message-bubble" style="color: #8e8ea0;">Generating image...</div>';
-            document.getElementById('chatBox').appendChild(loadRow);
-
-            const seed = Math.floor(Math.random() * 999999);
-            const qualityTags = "hyper-realistic, cinematic soft lighting, 8k resolution, photorealistic masterpiece, dramatic depth of field";
-            const fullPrompt = encodeURIComponent(`${text}, ${qualityTags}`);
-            
-            const imgUrl = `https://pollinations.ai/p/${fullPrompt}?width=1000&height=1500&seed=${seed}&model=flux&nologo=true`;
-
-            const testImg = new Image();
-            testImg.src = imgUrl;
-            testImg.onload = function() {
-                loadRow.remove();
-                const htmlContent = `<img src="${imgUrl}" class="ai-img">`;
-                appendUI(htmlContent, false, true);
-                saveChat(htmlContent, false, true);
-            };
-            testImg.onerror = function() {
-                loadRow.remove();
-                appendUI("Image generation mein error aaya. Dubara try karein.", false, false);
-            };
         }
     </script>
-</body>
-</html>
+
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- Highlight.js for Code Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.5);
+        }
+
+        /* Markdown Content Styling */
+        .markdown-body {
+            line-height: 1.65;
+            font-size: 0.95rem;
+        }
+        .markdown-body p {
+            margin-bottom: 0.85rem;
+        }
+        .markdown-body p:last-child {
+            margin-bottom: 0;
+        }
+        .markdown-body h1, .markdown-body h2, .markdown-body h3, .markdown-body h4 {
+            font-weight: 600;
+            margin-top: 1.25rem;
+            margin-bottom: 0.6rem;
+            line-height: 1.3;
+        }
+        .markdown-body h1 { font-size: 1.35rem; }
+        .markdown-body h2 { font-size: 1.2rem; }
+        .markdown-body h3 { font-size: 1.05rem; }
+        .markdown-body ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-bottom: 0.85rem;
+        }
+        .markdown-body ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-bottom: 0.85rem;
+        }
+        .markdown-body li {
+            margin-bottom: 0.35rem;
+        }
+        .markdown-body strong {
+            font-weight: 600;
+        }
+        .markdown-body blockquote {
+            border-left: 3px solid #3b82f6;
+            padding-left: 0.9rem;
+            margin: 0.85rem 0;
+            opacity: 0.85;
+            font-style: italic;
+        }
+        .markdown-body code:not(pre code) {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            padding: 0.15rem 0.35rem;
+            border-radius: 0.375rem;
+            background-color: rgba(148, 163, 184, 0.2);
+        }
+        .markdown-body pre {
+            margin: 0.9rem 0;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background-color: #0d1117;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .markdown-body pre code {
+            display: block;
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        .markdown-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.875rem;
+            overflow-x: auto;
+            display: block;
+        }
+        .markdown-body th, .markdown-body td {
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+        }
+        .markdown-body th {
+            background-color: rgba(148, 163, 184, 0.1);
+            font-weight: 600;
+        }
+        .markdown-body a {
+            color: #3b82f6;
+            text-decoration: underline;
+        }
+
+        /* Typing indicator animation */
+        .typing-dot {
+            animation: typingPulse 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typingPulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Smooth fade-in for messages */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .msg-animate {
+            animation: fadeSlideUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white overflow-hidden h-screen flex">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white/95 dark:bg-[#111625]/95 backdrop-blur-md border-r border-slate-200 dark:border-slate-800/80 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        
+        <!-- Brand Header -->
+        <div class="p-4 flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800/70">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base tracking-tight leading-none">Nexus AI</h1>
+                    <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Work & Study Assistant</span>
+                </div>
+            </div>
+            <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- New Chat Button -->
+        <div class="p-3">
+            <button onclick="createNewChat()" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-medium text-sm shadow-sm shadow-brand-600/20 transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>New Workspace Chat</span>
+            </button>
+        </div>
+
+        <!-- Work Modes / Focus Presets -->
+        <div class="px-3 pb-2">
+            <p class="px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">Assistant Mode</p>
+            <div id="modeSelector" class="grid grid-cols-1 gap-1">
+                <!-- Modes injected via JS -->
+            </div>
+        </div>
+
+        <!-- Chat History List -->
+        <div class="flex-1 overflow-y-auto px-3 py-2 border-t border-slate-200/70 dark:border-slate-800/70">
+            <div class="flex items-center justify-between px-2 mb-2">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">Recent Chats</p>
+                <button onclick="clearAllHistory()" title="Clear All History" class="text-[11px] text-slate-400 hover:text-rose-500 transition-colors">Clear</button>
+            </div>
+            <div id="chatHistoryList" class="space-y-1">
+                <!-- History items injected via JS -->
+            </div>
+        </div>
+
+        <!-- Footer Controls -->
+        <div class="p-3 border-t border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between gap-2">
+            <button onclick="toggleTheme()" class="flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-xs font-medium transition-colors">
+                <i id="themeIcon" data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+                <span id="themeText">Light Mode</span>
+            </button>
+            <button onclick="exportCurrentChat()" title="Export Chat as Markdown" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/70 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors">
+                <i data-lucide="download" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="flex-1 flex flex-col h-full min-w-0 relative bg-slate-50 dark:bg-[#0B0F19]">
+        
+        <!-- Top Header Bar -->
+        <header class="h-14 px-4 sm:px-6 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="toggleSidebar(true)" class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2 truncate">
+                    <span id="activeModeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">
+                        <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                        <span>General Productivity</span>
+                    </span>
+                    <span id="chatTitleHeader" class="text-sm font-medium text-slate-600 dark:text-slate-300 truncate hidden sm:inline">New Conversation</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="exportCurrentChat()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors">
+                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                    <span>Export</span>
+                </button>
+                <button onclick="createNewChat()" title="New Chat" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <i data-lucide="square-pen" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Chat Messages Scroll Container -->
+        <div id="chatContainer" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 scroll-smooth">
+            <div id="messagesWrapper" class="max-w-3xl mx-auto space-y-6">
+                
+                <!-- Empty / Welcome State -->
+                <div id="welcomeScreen" class="py-6 sm:py-12 flex flex-col items-center text-center msg-animate">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 mb-5">
+                        <i data-lucide="bot" class="w-8 h-8"></i>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">How can I help with your work today?</h2>
+                    <p class="text-slate-500 dark:text-slate-400 max-w-lg text-sm sm:text-base mb-8">
+                        Your dedicated AI assistant for drafting emails, writing code, summarizing notes, solving problems, and organizing daily tasks.
+                    </p>
+
+                    <!-- Quick Action Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl text-left">
+                        <button onclick="useStarterPrompt('Draft a professional follow-up email to a client regarding our project timeline and next steps.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <div class="p-1.5 rounded-lg bg-blue-500/10 text-blue-500">
+                                    <i data-lucide="mail" class="w-4 h-4"></i>
+                                </div>
+                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Draft Professional Email</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Write clear, polite client follow-ups, proposals, or team updates.</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('Help me debug and optimize a JavaScript function that fetches API data and handles errors cleanly.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <div class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
+                                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                                </div>
+                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Code & Debug Helper</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Write clean code, fix bugs, or get step-by-step technical explanations.</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('Create a structured study plan and key bullet-point summary for learning data structures in 2 weeks.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <div class="p-1.5 rounded-lg bg-purple-500/10 text-purple-500">
+                                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                                </div>
+                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Study & Note Organizer</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Break down complex topics into easy notes, flashcards, or schedules.</p>
+                        </button>
+
+                        <button onclick="useStarterPrompt('Give me 10 practical productivity strategies and a daily time-blocking template to beat procrastination.')" class="group p-4 rounded-2xl bg-white dark:bg-[#131929] border border-slate-200/80 dark:border-slate-800 hover:border-brand-500/50 dark:hover:border-brand-500/50 shadow-xs hover:shadow-md transition-all">
+                            <div class="flex items-center gap-2.5 mb-1.5">
+                                <div class="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
+                                    <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                </div>
+                                <span class="font-semibold text-sm group-hover:text-brand-500 transition-colors">Brainstorm & Task Plan</span>
+                            </div>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">Generate actionable ideas, checklists, and structured workflows.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Messages Container -->
+                <div id="messageList" class="space-y-6"></div>
+
+            </div>
+        </div>
+
+        <!-- Toast Notification Box (No alert()) -->
+        <div id="toastNotification" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+            <span id="toastMessage">Copied to clipboard</span>
+        </div>
+
+        <!-- Input Box Area -->
+        <div class="p-3 sm:p-4 bg-gradient-to-t from-slate-50 via-slate-50 to-transparent dark:from-[#0B0F19] dark:via-[#0B0F19] dark:to-transparent">
+            <div class="max-w-3xl mx-auto">
+                <form id="chatForm" onsubmit="handleSendMessage(event)" class="relative flex items-end gap-2 bg-white dark:bg-[#131929] border border-slate-200 dark:border-slate-800 focus-within:border-brand-500 dark:focus-within:border-brand-500 rounded-2xl p-2 shadow-sm transition-colors">
+                    <textarea 
+                        id="userInput" 
+                        rows="1" 
+                        placeholder="Ask anything for work, coding, writing, or study... (Shift+Enter for new line)"
+                        class="w-full max-h-40 bg-transparent text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 px-3 py-2 resize-none focus:outline-none leading-relaxed"
+                        oninput="autoResizeTextarea(this)"
+                        onkeydown="handleTextareaKeydown(event)"
+                    ></textarea>
+                    
+                    <button 
+                        type="submit" 
+                        id="sendBtn"
+                        class="p-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs transition-all shrink-0"
+                        title="Send Message"
+                    >
+                        <i data-lucide="arrow-up" class="w-5 h-5"></i>
+                    </button>
+                </form>
+                <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2">
+                    Nexus AI remembers your conversation context. Always verify critical code or business details.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <
